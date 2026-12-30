@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disこん！ - OBS用Discordアイコンメーカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* Disこん！ 見た目(配信機材風:金属パネル・LED・物理キー) */
+:root{
+  --font:"Zen Kaku Gothic New","Yu Gothic UI","Meiryo",sans-serif;
+  --font-head:"Zen Kaku Gothic New","Yu Gothic UI",sans-serif;
+  --font-code:"Share Tech Mono",Consolas,"MS Gothic",monospace;
+  --w-body:500;--w-bold:700;
+  --bg:#17191c;
+  --bg-img:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),linear-gradient(180deg,#22252a,#141619);
+  --bg-size:auto;
+  --ink:#0b0c0e;--text:#e6e8eb;--sub:#8b9098;
+  --panel:linear-gradient(180deg,#2d3036,#23262b);--panel2:#1c1e22;--field:#0c0e10;--line:#3a3e45;
+  --bd:1px;--bd-btn:1px;
+  --r-panel:6px;--r-btn:5px;--r-field:3px;--r-chip:3px;
+  --shadow-panel:inset 0 1px 0 rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.5);
+  --shadow-btn:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 #0b0c0e,0 3px 6px rgba(0,0,0,.45);--press:translateY(2px);
+  --btn-bg:linear-gradient(180deg,#4b5058,#33373d);--btn-fg:#e6e8eb;--hover-bg:linear-gradient(180deg,#575d66,#3b3f46);--hover-bd:#5a5f68;
+  --primary:linear-gradient(180deg,#ff6156,#cf2419);--primary-fg:#ffffff;--primary-hover:linear-gradient(180deg,#ff7a70,#e0352a);
+  --cta:linear-gradient(180deg,#ff6156,#cf2419);--cta-fg:#ffffff;--cta-hover:linear-gradient(180deg,#ff7a70,#e0352a);
+  --sel:linear-gradient(180deg,#ffbd4a,#e08a00);--sel-fg:#1a1000;--on:linear-gradient(180deg,#6dff95,#22c55e);--on-fg:#04210d;
+  --danger:#ff6156;--danger-hover:rgba(255,97,86,.12);
+  --header-bg:linear-gradient(180deg,#30333a,#1c1e22);--header-fg:#e6e8eb;--header-ts:0 1px 0 #000;--header-h:58px;
+  --sub-bg:#0c0e10;--sub-fg:#c9ccd1;
+  --frame-line:#0b0c0e;--frame-w:2px;
+  --tag1:transparent;--tag2:transparent;--tag3:transparent;--tag4:transparent;--tag-fg:#c9ccd1;--tag-bd:none;--tag-pad:0;
+  --focus:#ffbd4a;--focus-ring:0 0 0 2px rgba(255,189,74,.35);
+  --accent-text:#ffbd4a;--range:#ffbd4a;
+  --list-hover:#2a2d32;--list-sel:#34302a;--list-sel-bd:#ffbd4a;
+  --thumb-bg:#0c0e10;--thumb-fg:#5a5f68;
+  --badge:#0c0e10;--badge-fg:#c9ccd1;--badge-warn:#0c0e10;--badge-hid:#0c0e10;
+  --toolbar-bg:linear-gradient(180deg,#272a2f,#1d1f23);--sep:#0b0c0e;
+  --vp-bg:#0b0c0d;--vp-img:radial-gradient(#1b1d21 1.3px,transparent 1.6px);--vp-size:7px 7px;
+  --stage-a:#15171a;--stage-b:#1b1e22;--stage-frame:#050506;--stage-frame2:#2b2e34;
+  --ph-bg:linear-gradient(135deg,#3c4048,#646a74);
+  --hi:#ffbd4a;--hi2:#6dff95;--hi-ink:#111111;
+  --prev-a:#15171a;--prev-b:#1b1e22;
+  --code-bg:#0c0e10;--code-fg:#e6e8eb;--icode-bg:#0c0e10;--icode-bd:#3a3e45;
+  --modal-bg:linear-gradient(180deg,#2d3036,#23262b);--overlay:rgba(0,0,0,.65);--shadow-modal:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.6);
+  --toast-bg:#0c0e10;--toast-fg:#f2f4f6;--toast-bd:#3a3e45;
+  --warn:#ffbd4a;--okc:#6dff95;--scroll:#3a3e45;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;color:var(--text);font-family:var(--font);font-size:13px;font-weight:var(--w-body);
+  background-color:var(--bg);background-image:var(--bg-img);background-size:var(--bg-size);background-attachment:fixed}
+#app{display:grid;grid-template-columns:320px 1fr 310px;grid-template-rows:var(--header-h) 1fr;height:100vh}
+header{grid-column:1/4;display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--header-bg);border-bottom:var(--frame-w) solid var(--frame-line)}
+header h1{font-size:20px;margin:0 auto 0 0;font-weight:var(--w-bold);font-family:var(--font-head);color:var(--header-fg);letter-spacing:.04em;text-shadow:var(--header-ts);white-space:nowrap}
+header h1 span{display:inline-block;font-family:var(--font);color:var(--sub-fg);font-weight:var(--w-bold);font-size:11px;margin-left:10px;background:var(--sub-bg);padding:3px 10px;border-radius:var(--r-chip);border:var(--tag-bd);text-shadow:none;vertical-align:middle;transform:rotate(-2deg)}
+.side{overflow-y:auto;padding:12px}
+#left{border-right:var(--frame-w) solid var(--frame-line)}
+#right{border-left:var(--frame-w) solid var(--frame-line)}
+.sec{background:var(--panel);border:var(--bd) solid var(--line);border-radius:var(--r-panel);padding:12px;margin-bottom:12px;box-shadow:var(--shadow-panel)}
+.sec h2{display:inline-block;font-family:var(--font-head);font-size:12px;margin:0 0 10px;color:var(--tag-fg);font-weight:var(--w-bold);letter-spacing:.04em;background:var(--tag1);padding:var(--tag-pad);border-radius:var(--r-chip);border:var(--tag-bd)}
+.side .sec:nth-child(4n+2) h2{background:var(--tag2)}
+.side .sec:nth-child(4n+3) h2{background:var(--tag3)}
+.side .sec:nth-child(4n+4) h2{background:var(--tag4)}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.row>label:first-child{min-width:92px;color:var(--sub);flex:none;font-weight:var(--w-bold);font-size:12px}
+.chk{display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);font-weight:var(--w-bold)}
+.chk input{accent-color:var(--range);width:16px;height:16px}
+input[type=text],input[type=number],select{background:var(--field);border:var(--bd-btn) solid var(--line);color:var(--text);border-radius:var(--r-field);padding:5px 8px;font-size:12px;font-family:inherit;font-weight:var(--w-bold)}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:var(--focus-ring)}
+input[type=number]{width:74px}
+input[type=text]{flex:1;min-width:0}
+select{flex:1;min-width:0;max-width:100%}
+select option{background:var(--field);color:var(--text)}
+input[type=range]{flex:1;min-width:0;accent-color:var(--range)}
+input[type=color]{width:38px;height:28px;border:var(--bd-btn) solid var(--line);background:var(--field);border-radius:var(--r-field);padding:2px;cursor:pointer}
+.val{min-width:40px;text-align:right;color:var(--text);font-weight:var(--w-bold);font-variant-numeric:tabular-nums;font-family:var(--font)}
+button{background:var(--btn-bg);color:var(--btn-fg);border:var(--bd-btn) solid var(--line);border-radius:var(--r-btn);padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:var(--w-bold);white-space:nowrap;box-shadow:var(--shadow-btn);transition:transform .06s,box-shadow .06s,background .1s,border-color .1s,filter .1s}
+button:hover{background:var(--hover-bg);border-color:var(--hover-bd)}
+button:active{transform:var(--press);box-shadow:none}
+button.primary{background:var(--primary);color:var(--primary-fg);border-color:var(--line)}
+button.primary:hover{background:var(--primary-hover)}
+header button{box-shadow:var(--shadow-btn)}
+header button.primary{background:var(--cta);color:var(--cta-fg);font-size:13px;padding:8px 16px}
+header button.primary:hover{background:var(--cta-hover)}
+button.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+button.danger:hover{background:var(--danger-hover)}
+button.on{background:var(--on);color:var(--on-fg);border-color:var(--line)}
+button.on:hover{background:var(--on);filter:brightness(1.08)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:8px}
+.hint{color:var(--sub);font-size:11px;line-height:1.7;margin:4px 0 6px}
+.hint b{color:var(--accent-text)}
+.hint .warnTxt{color:var(--warn);font-weight:var(--w-bold)}
+.hint .okTxt{color:var(--okc);font-weight:var(--w-bold)}
+.seg{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.seg button{flex:1;padding:5px 4px}
+.seg button.sel{background:var(--sel);color:var(--sel-fg)}
+.subtitle{font-size:11px;color:var(--sub);margin:8px 0 6px;font-weight:var(--w-bold)}
+#memberList{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+#memberList .m{display:flex;align-items:center;gap:8px;padding:6px;border-radius:var(--r-btn);cursor:pointer;border:var(--bd-btn) solid transparent;transition:background .1s}
+#memberList .m:hover{background:var(--list-hover)}
+#memberList .m.sel{border-color:var(--list-sel-bd);background:var(--list-sel);box-shadow:var(--shadow-btn)}
+#memberList .thumb{width:34px;height:34px;border-radius:var(--r-field);border:var(--bd-btn) solid var(--line);background:var(--thumb-bg) center/contain no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--thumb-fg);font-size:14px;font-weight:var(--w-bold)}
+#memberList .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--w-bold)}
+.badge{font-size:10px;padding:2px 7px;border-radius:var(--r-chip);background:var(--badge);color:var(--badge-fg);flex:none;border:1.5px solid var(--line);font-weight:var(--w-bold)}
+.badge.warn{background:var(--badge-warn)}
+.badge.hid{background:var(--badge-hid)}
+.empty{color:var(--sub);font-size:12px;padding:10px;text-align:center;font-weight:var(--w-bold)}
+#center{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+#toolbar{display:flex;gap:7px;padding:10px;background:var(--toolbar-bg);border-bottom:var(--frame-w) solid var(--frame-line);flex-wrap:wrap;align-items:center}
+#toolbar .sep{width:2px;height:24px;background:var(--sep);margin:0 3px;border-radius:2px}
+#viewport{flex:1;position:relative;overflow:hidden;background-color:var(--vp-bg);background-image:var(--vp-img);background-size:var(--vp-size)}
+#stageWrap{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage{position:relative;overflow:hidden;outline:calc(4px * var(--inv,1)) solid var(--stage-frame);box-shadow:0 0 0 calc(8px * var(--inv,1)) var(--stage-frame2);
+  background-color:var(--stage-a);
+  background-image:linear-gradient(45deg,var(--stage-b) 25%,transparent 25%),linear-gradient(-45deg,var(--stage-b) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--stage-b) 75%),linear-gradient(-45deg,transparent 75%,var(--stage-b) 75%);
+  background-size:48px 48px;background-position:0 0,0 24px,24px -24px,-24px 0}
+#bgRef{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none}
+.item{position:absolute;cursor:move;touch-action:none}
+.item .box{position:absolute;inset:0}
+.item img.av{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.item .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--ph-bg);color:#fff;font-weight:800;font-size:calc(14px * var(--inv,1));text-align:center;pointer-events:none;padding:6px;overflow:hidden;line-height:1.3;font-family:var(--font)}
+.item .selFrame{position:absolute;inset:calc(-5px * var(--inv,1));border:calc(3px * var(--inv,1)) dashed var(--hi);border-radius:calc(6px * var(--inv,1));pointer-events:none;display:none}
+.item.sel .selFrame{display:block}
+.item .handle{position:absolute;right:calc(-10px * var(--inv,1));bottom:calc(-10px * var(--inv,1));width:calc(20px * var(--inv,1));height:calc(20px * var(--inv,1));background:var(--hi);border:calc(3px * var(--inv,1)) solid var(--hi-ink);border-radius:50%;cursor:nwse-resize;display:none;z-index:2}
+.item.sel .handle{display:block}
+#stage.multi .item .handle{display:none}
+.item.dropover .selFrame{display:block;border-color:var(--hi2);border-style:solid}
+#groupBox{position:absolute;border:calc(3px * var(--inv,1)) solid var(--hi2);border-radius:calc(8px * var(--inv,1));pointer-events:none;display:none;z-index:99990;box-shadow:0 0 0 calc(2px * var(--inv,1)) var(--hi-ink)}
+#groupBox .ghandle{position:absolute;right:calc(-14px * var(--inv,1));bottom:calc(-14px * var(--inv,1));width:calc(26px * var(--inv,1));height:calc(26px * var(--inv,1));background:var(--hi2);border:calc(3px * var(--inv,1)) solid var(--hi-ink);border-radius:50%;cursor:nwse-resize;pointer-events:auto}
+#groupBox .gtag{position:absolute;left:0;top:calc(-30px * var(--inv,1));font-size:calc(12px * var(--inv,1));font-weight:800;background:var(--hi2);color:var(--hi-ink);border:calc(2px * var(--inv,1)) solid var(--hi-ink);border-radius:999px;padding:0 calc(10px * var(--inv,1));line-height:calc(22px * var(--inv,1));white-space:nowrap;font-family:var(--font)}
+.guide{position:absolute;background:var(--hi);pointer-events:none;z-index:99999;display:none}
+.guide.v{width:calc(2px * var(--inv,1));top:0;bottom:0}
+.guide.h{height:calc(2px * var(--inv,1));left:0;right:0}
+#marquee{position:absolute;border:calc(2px * var(--inv,1)) dashed var(--hi);background:color-mix(in srgb,var(--hi) 18%,transparent);border-radius:calc(6px * var(--inv,1));pointer-events:none;display:none;z-index:99998}
+.colorRow{display:flex;align-items:center;gap:6px}
+#sizeInfo{position:absolute;right:12px;bottom:10px;color:var(--hi-ink);font-size:11px;font-weight:800;pointer-events:none;background:var(--hi);border:2px solid var(--hi-ink);border-radius:var(--r-chip);padding:2px 10px}
+.imgBlock{border:var(--bd-btn) solid var(--line);border-radius:var(--r-btn);padding:9px;margin-bottom:10px;background:var(--panel2)}
+.imgBlock .ttl{font-size:11px;color:var(--text);margin-bottom:7px;font-weight:var(--w-bold)}
+.imgBlock .prev{height:92px;border-radius:var(--r-field);border:var(--bd-btn) solid var(--line);margin-bottom:7px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:11px;font-weight:var(--w-bold);
+  background-color:var(--prev-a);background-image:linear-gradient(45deg,var(--prev-b) 25%,transparent 25%),linear-gradient(-45deg,var(--prev-b) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--prev-b) 75%),linear-gradient(-45deg,transparent 75%,var(--prev-b) 75%);
+  background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.imgBlock .prev img{max-width:100%;max-height:100%;object-fit:contain}
+#modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:1000}
+#modal.show{display:flex}
+#modal .box{background:var(--modal-bg);border:var(--frame-w) solid var(--frame-line);border-radius:calc(var(--r-panel) + 4px);width:min(880px,94vw);max-height:92vh;display:flex;flex-direction:column;padding:18px;gap:12px;box-shadow:var(--shadow-modal)}
+#modal h3{margin:0;font-size:18px;font-weight:var(--w-bold);font-family:var(--font-head)}
+#modal textarea{width:100%;height:230px;background:var(--code-bg);color:var(--code-fg);border:var(--bd) solid var(--line);border-radius:var(--r-btn);font-family:var(--font-code);font-size:11px;padding:10px;resize:vertical}
+#modal ol{margin:0;padding-left:22px;line-height:1.9;color:var(--text);font-weight:var(--w-bold)}
+#modal .steps{overflow-y:auto;background:var(--panel2);border:var(--bd-btn) solid var(--line);border-radius:var(--r-btn);padding:12px 14px}
+#warnList{color:var(--warn);font-size:12px;line-height:1.7;margin:0;padding-left:20px;font-weight:var(--w-bold)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:var(--toast-bg);border:2.5px solid var(--toast-bd);color:var(--toast-fg);padding:10px 18px;border-radius:var(--r-chip);font-size:13px;font-weight:var(--w-bold);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:2000;box-shadow:var(--shadow-btn)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+code{background:var(--icode-bg);padding:1px 6px;border-radius:6px;font-family:var(--font-code);font-size:11px;border:1px solid var(--icode-bd)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+.sec{position:relative;padding:16px 14px 12px}
+.sec::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:
+    radial-gradient(circle,#7a8089 0 1.6px,#1c1e22 2.2px,transparent 3px) left 5px top 5px/8px 8px no-repeat,
+    radial-gradient(circle,#7a8089 0 1.6px,#1c1e22 2.2px,transparent 3px) right 5px top 5px/8px 8px no-repeat,
+    radial-gradient(circle,#7a8089 0 1.6px,#1c1e22 2.2px,transparent 3px) left 5px bottom 5px/8px 8px no-repeat,
+    radial-gradient(circle,#7a8089 0 1.6px,#1c1e22 2.2px,transparent 3px) right 5px bottom 5px/8px 8px no-repeat}
+.sec h2{display:block;font-size:11px;letter-spacing:.16em;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid #3a3e45}
+.sec h2::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#6dff95;box-shadow:0 0 6px #6dff95,0 0 2px #6dff95;margin-right:8px;vertical-align:middle;transform:translateY(-1px)}
+.side .sec:nth-child(4n+2) h2::before{background:#ffbd4a;box-shadow:0 0 6px #ffbd4a}
+.side .sec:nth-child(4n+3) h2::before{background:#4ac8ff;box-shadow:0 0 6px #4ac8ff}
+.side .sec:nth-child(4n+4) h2::before{background:#ff6156;box-shadow:0 0 6px #ff6156}
+input[type=text],input[type=number],select{color:#f2f4f6;box-shadow:inset 0 2px 4px rgba(0,0,0,.7);border-color:#0b0c0e}
+input[type=number]{font-family:var(--font-code);font-size:14px}
+.val{font-family:var(--font-code);color:#f2f4f6;background:#0c0e10;border-radius:3px;padding:1px 6px;font-size:13px;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+.seg{gap:4px;background:#121417;padding:4px;border-radius:6px;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.seg button.sel{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(255,189,74,.55),0 1px 0 #0b0c0e;transform:translateY(1px)}
+button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(109,255,149,.5),0 1px 0 #0b0c0e}
+header h1{font-size:18px;letter-spacing:.08em;display:flex;align-items:center}
+header h1 span{transform:none;font-weight:500;letter-spacing:.04em;border:1px solid #0b0c0e;box-shadow:inset 0 1px 3px rgba(0,0,0,.8)}
+#memberList .m.sel{box-shadow:inset 3px 0 0 #ffbd4a}
+#memberList .thumb{box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.badge{font-family:var(--font-code);font-weight:400;letter-spacing:.04em;border-color:#0b0c0e}
+.badge.warn{color:#ffbd4a;text-shadow:0 0 6px rgba(255,189,74,.6)}
+.badge.hid{color:#ff6156;text-shadow:0 0 6px rgba(255,97,86,.6)}
+#toolbar{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#toolbar .sep{width:1px;box-shadow:1px 0 0 rgba(255,255,255,.06)}
+#stage{outline-width:calc(10px * var(--inv,1));box-shadow:0 0 0 calc(18px * var(--inv,1)) var(--stage-frame2),0 0 0 calc(19px * var(--inv,1)) #44484f,0 calc(20px * var(--inv,1)) calc(50px * var(--inv,1)) rgba(0,0,0,.7)}
+#sizeInfo{font-family:var(--font-code);font-weight:400;background:#0c0e10;color:#f2f4f6;border:1px solid #0b0c0e}
+#toast{font-weight:700;border-radius:4px;letter-spacing:.03em}
+.imgBlock .prev{box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+.subtitle{letter-spacing:.1em}
+@keyframes cy-blink{50%{opacity:0}}
+@keyframes cy-glitch{0%,92%,100%{transform:none}93%{transform:translateX(2px) skewX(-6deg)}95%{transform:translateX(-2px)}97%{transform:translateX(1px) skewX(4deg)}}
+</style>
+<style id="fx"></style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Disこん！<span>OBS用Discordアイコンメーカー</span></h1>
+    <button id="btnImport">設定を読み込む</button>
+    <button id="btnExport">設定を書き出す</button>
+    <button class="primary" id="btnOutput">CSSを出力する</button>
+  </header>
+
+  <!-- ===== 左：メンバーと全体設定 ===== -->
+  <div class="side" id="left">
+    <div class="sec">
+      <h2>メンバー</h2>
+      <div id="memberList"></div>
+      <button class="primary" id="btnAdd" style="width:100%">＋ メンバーを追加</button>
+      <div class="hint">画像をステージ上のアイコンに<b>ドロップ</b>すると「黙っている時の画像」に、<b>Shiftを押しながらドロップ</b>すると「話している時の画像」に入ります。<br>ステージの何もない所にドロップすると、その画像で<b>新しいメンバー</b>を追加します。<br>Discordなどで「画像をコピー」して<b>Ctrl+V</b>でも貼り付けられます(1人選んでいればその人の画像に)。</div>
+    </div>
+
+    <div class="sec">
+      <h2>キャンバス(OBSのブラウザソースの大きさ)</h2>
+      <div class="row"><label>プリセット</label>
+        <select id="canvasPreset">
+          <option value="1920x1080">1920 × 1080</option>
+          <option value="1280x720">1280 × 720</option>
+          <option value="2560x1440">2560 × 1440</option>
+          <option value="custom">自由に入力</option>
+        </select>
+      </div>
+      <div class="row"><label>幅 / 高さ</label><input type="number" data-k="canvasW" min="100" max="7680"><input type="number" data-k="canvasH" min="100" max="4320"></div>
+    </div>
+
+    <div class="sec">
+      <h2>アイコンの形</h2>
+      <div class="row"><div class="seg" data-seg="shape">
+        <button data-v="none">そのまま</button><button data-v="circle">円</button><button data-v="rounded">角丸</button><button data-v="square">四角</button>
+      </div></div>
+      <div class="row"><label>角丸の大きさ</label><input type="range" data-k="radius" min="0" max="120"><span class="val" data-show="radius"></span></div>
+      <div class="row"><label>画像の収め方</label>
+        <select data-k="fit"><option value="contain">全体を見せる(立ち絵向け)</option><option value="cover">枠いっぱいに切り抜く(アイコン向け)</option></select>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>話している時</h2>
+      <div class="subtitle">ふち</div>
+      <div class="row"><div class="seg" data-seg="outline">
+        <button data-v="none">なし</button><button data-v="glow">光る</button><button data-v="border">枠線</button>
+      </div></div>
+      <div class="row"><label>色の決め方</label><div class="seg" data-seg="colorMode">
+        <button data-v="same">全員同じ色</button><button data-v="each">参加者ごとの色</button>
+      </div></div>
+      <div class="row"><label id="outlineColorLabel">色</label><input type="color" data-k="outlineColor"><label style="min-width:auto;color:var(--sub)">太さ</label><input type="range" data-k="outlineWidth" min="1" max="30"><span class="val" data-show="outlineWidth"></span></div>
+      <div class="hint" id="colorModeHint" style="display:none">参加者ごとの色は、右の「選択中のメンバー」で1人ずつ変えられます。上の色は、色を決めていない人に使われます。</div>
+      <div class="subtitle">動き</div>
+      <div class="row"><div class="seg" data-seg="motion">
+        <button data-v="none">なし</button><button data-v="hop">跳ねる</button><button data-v="shake">ゆれる</button><button data-v="scale">大きく</button><button data-v="blink">点滅</button>
+      </div></div>
+      <div class="row"><label>動きの強さ</label><input type="range" data-k="motionPower" min="1" max="40"><span class="val" data-show="motionPower"></span></div>
+    </div>
+
+    <div class="sec">
+      <h2>黙っている時</h2>
+      <div class="row"><label>明るさ</label><input type="range" data-k="idleBright" min="10" max="100"><span class="val" data-show="idleBright" data-unit="%"></span></div>
+      <div class="row"><label>不透明度</label><input type="range" data-k="idleOpacity" min="0" max="100"><span class="val" data-show="idleOpacity" data-unit="%"></span></div>
+    </div>
+
+    <div class="sec">
+      <h2>名前</h2>
+      <div class="row"><div class="seg" data-seg="nameStyle">
+        <button data-v="none">なし</button><button data-v="pill">ピル</button><button data-v="rounded">角丸</button><button data-v="outline">ふち文字</button><button data-v="text">文字だけ</button>
+      </div></div>
+      <div class="row"><label>位置</label><div class="seg" data-seg="namePos">
+        <button data-v="below">下</button><button data-v="above">上</button><button data-v="inside">中(下寄せ)</button>
+      </div></div>
+      <div class="row"><label>文字の大きさ</label><input type="range" data-k="nameSize" min="10" max="80"><span class="val" data-show="nameSize"></span></div>
+      <div class="row"><label>フォント</label><select data-k="nameFont" id="nameFontSel"></select></div>
+      <div class="row" id="nameFontCustomRow" style="display:none"><label>フォント名</label><input type="text" data-k="nameFontCustom" placeholder="例: けいふぉんと"></div>
+      <div class="hint" id="nameFontHint"></div>
+      <div class="row"><label>文字色 / 背景色</label><input type="color" data-k="nameColor"><input type="color" data-k="nameBg"></div>
+      <div class="row"><label>背景の濃さ</label><input type="range" data-k="nameBgAlpha" min="0" max="100"><span class="val" data-show="nameBgAlpha" data-unit="%"></span></div>
+    </div>
+
+    <div class="sec">
+      <h2>一覧にいない人(登録していない参加者)</h2>
+      <div class="row"><div class="seg" data-seg="unlisted">
+        <button data-v="hide">映さない</button><button data-v="flow">左上に並べる</button>
+      </div></div>
+      <div class="row"><label>その人の大きさ</label><input type="range" data-k="defaultSize" min="30" max="300"><span class="val" data-show="defaultSize"></span></div>
+    </div>
+
+    <div class="sec">
+      <h2>その他</h2>
+      <div class="row"><label>読み込む画像の<br>最大サイズ</label><input type="number" data-k="maxSide" min="64" max="2048" step="32"><span class="val">px</span></div>
+      <div class="hint">画像はCSSの中に埋め込まれます。大きいほどきれいですが、CSSが重くなります。ふつうは512で十分です。</div>
+      <button class="danger" id="btnReset" style="width:100%">すべてリセット</button>
+    </div>
+  </div>
+
+  <!-- ===== 中央：ステージ ===== -->
+  <div id="center">
+    <div id="toolbar">
+      <button id="btnTalkAll">全員しゃべる</button>
+      <button id="btnMuteAll">全員だまる</button>
+      <button id="btnDemo">自動デモ</button>
+      <div class="sep"></div>
+      <button id="btnSelAll">全員を選択(Ctrl+A)</button>
+      <div class="sep"></div>
+      <button id="btnSnapGuide">ガイドに吸着</button>
+      <button id="btnSnapGrid">グリッドに吸着</button>
+      <div class="sep"></div>
+      <button id="btnBg">確認用の背景画像</button>
+      <button id="btnBgClear">背景を消す</button>
+      <div class="sep"></div>
+      <span class="hint" style="margin:0">何もない所をドラッグで範囲選択→まとめて移動・緑の丸でまとめて拡大縮小・ダブルクリックで話す/黙るを切替・矢印キーで1px移動(Shiftで10px)・Altを押しながら動かすと吸着しない</span>
+    </div>
+    <div id="viewport">
+      <div id="stageWrap">
+        <div id="stage">
+          <img id="bgRef" alt="">
+          <div class="guide v" id="gv"></div>
+          <div class="guide h" id="gh"></div>
+          <div id="marquee"></div>
+          <div id="groupBox"><div class="gtag" id="gTag"></div><div class="ghandle"></div></div>
+        </div>
+      </div>
+      <div id="sizeInfo"></div>
+    </div>
+  </div>
+
+  <!-- ===== 右：選択中と整列 ===== -->
+  <div class="side" id="right">
+    <div class="sec">
+      <h2 id="inspTitle">選択中のメンバー</h2>
+      <div id="inspEmpty" class="hint">ステージのアイコンか、左のメンバー一覧をクリックして選んでください。<br>Shift/Ctrlを押しながらクリックすると複数選べます。</div>
+      <div id="inspBody" style="display:none">
+        <div class="row"><label>表示名</label><input type="text" id="iLabel"></div>
+        <div class="row"><label>ユーザーID</label><input type="text" id="iUid" placeholder="例: 123456789012345678" inputmode="numeric"></div>
+        <div class="hint" id="iUidHint"></div>
+        <div class="row"><label></label><label class="chk"><input type="checkbox" id="iShowName">名前を表示する</label></div>
+        <div class="row"><label>表示のしかた</label><div class="seg" id="iModeSeg"><button data-v="icon">アイコン</button><button data-v="tachie">立ち絵</button></div></div>
+        <div id="iTachieBox" style="display:none">
+          <div class="hint">立ち絵モード：形の切り抜きをせず、絵の輪郭に沿ってふちが光ります。足元(下の中央)を基準に置かれ、大きくなる動きも足元から伸びます。</div>
+          <button id="iTrim" style="width:100%;margin-bottom:8px">透明な余白を切り取る</button>
+        </div>
+        <div class="row" id="iColorRow"><label>この人のふちの色</label><div class="colorRow"><input type="color" id="iColor"><button id="iColorAll">全員の色を自動で振り分け</button></div></div>
+
+        <div class="imgBlock">
+          <div class="ttl">黙っている時の画像(未設定ならDiscordのアイコンのまま)</div>
+          <div class="prev" id="iIdlePrev">なし</div>
+          <div class="grid2"><button id="iIdleFile">画像を選ぶ</button><button id="iIdleClear">消す</button></div>
+          <input type="text" id="iIdleUrl" placeholder="または画像のURLを貼る" style="width:100%">
+        </div>
+        <div class="imgBlock">
+          <div class="ttl">話している時の画像(未設定なら上と同じ画像)</div>
+          <div class="prev" id="iTalkPrev">なし</div>
+          <div class="grid2"><button id="iTalkFile">画像を選ぶ</button><button id="iTalkClear">消す</button></div>
+          <input type="text" id="iTalkUrl" placeholder="または画像のURLを貼る" style="width:100%">
+        </div>
+
+        <div class="row"><label>位置 X / Y</label><input type="number" id="iX"><input type="number" id="iY"></div>
+        <div class="row"><label>大きさ 幅 / 高さ</label><input type="number" id="iW" min="10"><input type="number" id="iH" min="10"></div>
+        <div class="row"><label></label><label class="chk"><input type="checkbox" id="iLock">縦横比を固定する</label></div>
+        <div class="row"><label></label><label class="chk"><input type="checkbox" id="iHidden">この人は配信に映さない</label></div>
+        <div class="grid2"><button id="iFront">前面へ</button><button id="iBack">背面へ</button></div>
+        <div class="grid2"><button id="iDup">複製</button><button class="danger" id="iDel">削除</button></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>整列</h2>
+      <div class="hint">1人だけ選んでいる時は画面に対して、複数選んでいる時は選んだ範囲の中で揃えます。何も選んでいない時は全員が対象です。</div>
+      <div class="grid3">
+        <button data-align="left">左揃え</button><button data-align="hcenter">左右中央</button><button data-align="right">右揃え</button>
+        <button data-align="top">上揃え</button><button data-align="vcenter">上下中央</button><button data-align="bottom">下揃え</button>
+      </div>
+      <div class="grid2">
+        <button data-dist="h">横に等間隔</button><button data-dist="v">縦に等間隔</button>
+        <button id="btnSameSize">高さを揃える</button><button id="btnSameSizeW">幅を揃える</button>
+      </div>
+      <div class="subtitle">まとめて拡大・縮小(選んだ人、選んでいなければ全員)</div>
+      <div class="grid3">
+        <button data-gscale="0.9">小さく −10%</button><button data-gscale="1.1">大きく ＋10%</button><button id="btnScaleInput">％で指定</button>
+      </div>
+      <div class="subtitle">まとめて並べる</div>
+      <div class="grid2">
+        <button data-arrange="bottom">画面下に横一列</button><button data-arrange="top">画面上に横一列</button>
+        <button data-arrange="left">画面左に縦一列</button><button data-arrange="right">画面右に縦一列</button>
+      </div>
+      <div class="row"><label>すき間</label><input type="range" data-k="gap" min="0" max="200"><span class="val" data-show="gap"></span></div>
+      <div class="row"><label>画面端の余白</label><input type="range" data-k="margin" min="0" max="300"><span class="val" data-show="margin"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 出力モーダル ===== -->
+<div id="modal">
+  <div class="box">
+    <h3>OBS用カスタムCSS</h3>
+    <ul id="warnList"></ul>
+    <textarea id="outCSS" readonly></textarea>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="primary" id="btnCopy">CSSをコピー</button>
+      <button id="btnSaveCSS">.cssファイルで保存</button>
+      <span class="hint" id="outSize" style="margin:0 auto 0 8px"></span>
+      <button id="btnClose">閉じる</button>
+    </div>
+    <div class="steps">
+      <ol>
+        <li>Discordを起動した状態で、ブラウザで <code>https://streamkit.discord.com/overlay</code> を開き「Install for OBS」→ Discordで認証。</li>
+        <li>「VOICE WIDGET」タブでサーバーとボイスチャンネルを選ぶ。<b>「Show Speaking Users Only」はオフ</b>にしておく。右側に出るURLをコピー。</li>
+        <li>OBSで「ソース」→「＋」→「ブラウザ」を追加し、URL欄にさっきのURLを貼る。</li>
+        <li>幅 <b id="stepW"></b>、高さ <b id="stepH"></b> にする。</li>
+        <li>「カスタムCSS」欄の中身を<b>全部消してから</b>、このツールのCSSを貼って「OK」。</li>
+        <li>ソースを画面いっぱいに広げれば、このツールで置いたとおりの位置に出ます。</li>
+      </ol>
+      <div class="hint">※ IDでの見分けは、その人がDiscordで<b>自分のアイコン画像を設定している時だけ</b>できます(Discordの初期アイコンのままの人は見分けられません)。<br>
+      ※ 新しいCSSの機能(:has)を使っています。うまく出ない時はOBSを最新版にしてください。<br>
+      ※ ユーザーIDの調べ方：Discordの「設定」→「詳細設定」→「開発者モード」をオン → 相手の名前を右クリック →「ユーザーIDをコピー」。</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 状態 ================= */
+const LS_KEY = 'voiceIconStudio_v1';
+
+function defaults(){
+  return {
+    canvasW:1920, canvasH:1080,
+    shape:'none', radius:24, fit:'contain',
+    outline:'glow', outlineColor:'#43b581', outlineWidth:6, colorMode:'same',
+    motion:'hop', motionPower:10,
+    idleBright:55, idleOpacity:100,
+    nameStyle:'pill', namePos:'below', nameSize:28, nameColor:'#ffffff', nameBg:'#000000', nameBgAlpha:60,
+    unlisted:'hide', defaultSize:120,
+    gap:24, margin:40,
+    snapGuide:true, snapGrid:false, gridSize:10,
+    maxSide:512,
+    nameFont:'default', nameFontCustom:'',
+    members:[]
+  };
+}
+
+function load(){
+  const d = defaults();
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      const obj = JSON.parse(raw);
+      return normalize(Object.assign(d, obj));
+    }
+  }catch(e){}
+  return d;
+}
+
+function normalize(s){
+  const d = defaults();
+  for(const k in d){ if(s[k] === undefined) s[k] = d[k]; }
+  if(!Array.isArray(s.members)) s.members = [];
+  s.members = s.members.map((m, i) => Object.assign({
+    key:genKey(), uid:'', label:'メンバー', showName:true, idle:'', talk:'', mode:'icon',
+    x:0, y:0, w:120, h:120, lock:true, hidden:false, color:PALETTE[i % PALETTE.length]
+  }, m));
+  return s;
+}
+
+const PALETTE = ['#43b581','#5865f2','#faa61a','#ed4245','#eb459e','#00b0f4','#fee75c','#9b59b6','#1abc9c','#ff7f50'];
+function nextColor(){
+  const used = state.members.map(m => (m.color || '').toLowerCase());
+  return PALETTE.find(c => !used.includes(c)) || PALETTE[state.members.length % PALETTE.length];
+}
+
+let state = load();
+let sel = new Set();
+let primary = null;
+let speaking = new Set();
+let demoTimer = null;
+let scale = 1;
+let saveTimer = null;
+
+function genKey(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch(e){ toast('自動保存できませんでした(画像が大きすぎます)。「設定を書き出す」で保存してください'); }
+  }, 300);
+}
+
+/* ================= 便利関数 ================= */
+const $ = id => document.getElementById(id);
+const $$ = q => Array.from(document.querySelectorAll(q));
+const getM = key => state.members.find(m => m.key === key);
+const R = v => Math.round(v);
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function hexA(hex, a){
+  const h = hex.replace('#','');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+
+function cssStr(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/[\r\n]+/g,' ');
+}
+
+function validUid(u){ return /^\d{15,21}$/.test((u||'').trim()); }
+
+function radiusVal(){
+  if(state.shape === 'circle') return '50%';
+  if(state.shape === 'rounded') return state.radius + 'px';
+  return '0';
+}
+
+function nameSpace(){
+  if(state.nameStyle === 'none') return 0;
+  if(state.namePos === 'inside') return 0;
+  return Math.round(state.nameSize * 1.6 + 8);
+}
+
+function loadImg(src){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('画像を読み込めませんでした'));
+    im.src = src;
+  });
+}
+
+function readAsDataURL(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result);
+    fr.onerror = () => rej(fr.error);
+    fr.readAsDataURL(file);
+  });
+}
+
+async function fileToData(file){
+  if(!file || !file.type.startsWith('image/')) throw new Error('画像ファイルではありません');
+  if(file.type === 'image/gif'){
+    if(file.size > 1.5 * 1024 * 1024) toast('GIFが大きめです。CSSが重くなるかもしれません');
+    return await readAsDataURL(file);
+  }
+  const url = URL.createObjectURL(file);
+  try{
+    const im = await loadImg(url);
+    const max = Math.max(64, Number(state.maxSide) || 512);
+    const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * sc));
+    c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(im, 0, 0, c.width, c.height);
+    let d = c.toDataURL('image/webp', 0.92);
+    if(!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+    return d;
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function applyImage(m, which, src){
+  m[which] = src;
+  if(src && which === 'idle'){
+    try{
+      const im = await loadImg(src);
+      const ar = im.naturalWidth / im.naturalHeight;
+      if(ar > 0 && m.lock) m.h = R(m.w / ar);
+      if(m.mode !== 'tachie' && src.startsWith('data:') && transparentRatio(im) > 0.3){
+        setTimeout(() => toast('背景が透明な画像です。立ち絵なら右の「表示のしかた」を「立ち絵」にしてください'), 400);
+      }
+    }catch(e){ toast('画像を読み込めませんでした。URLを確認してください'); }
+  }
+  renderAll();
+  save();
+}
+
+/* 透明なピクセルの割合(ざっくり) */
+function transparentRatio(im){
+  try{
+    const c = document.createElement('canvas');
+    const sc = Math.min(1, 128 / Math.max(im.naturalWidth, im.naturalHeight));
+    c.width = Math.max(1, Math.round(im.naturalWidth * sc));
+    c.height = Math.max(1, Math.round(im.naturalHeight * sc));
+    const ctx = c.getContext('2d');
+    ctx.drawImage(im, 0, 0, c.width, c.height);
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    let t = 0;
+    for(let i = 3; i < d.length; i += 4) if(d[i] < 16) t++;
+    return t / (d.length / 4);
+  }catch(e){ return 0; }
+}
+
+/* 不透明な部分の範囲を調べる */
+function alphaBounds(im){
+  const c = document.createElement('canvas');
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(im, 0, 0);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  let x1 = c.width, y1 = c.height, x2 = -1, y2 = -1;
+  for(let y = 0; y < c.height; y++){
+    for(let x = 0; x < c.width; x++){
+      if(d[(y * c.width + x) * 4 + 3] > 8){
+        if(x < x1) x1 = x; if(x > x2) x2 = x;
+        if(y < y1) y1 = y; if(y > y2) y2 = y;
+      }
+    }
+  }
+  if(x2 < 0) return null;
+  return { x:x1, y:y1, w:x2 - x1 + 1, h:y2 - y1 + 1 };
+}
+
+function cropToData(im, b){
+  const c = document.createElement('canvas');
+  c.width = b.w; c.height = b.h;
+  c.getContext('2d').drawImage(im, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+  let d = c.toDataURL('image/webp', 0.92);
+  if(!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+  return d;
+}
+
+async function loadForPixels(src){
+  const im = new Image();
+  if(!src.startsWith('data:')) im.crossOrigin = 'anonymous';
+  await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('画像を読み込めませんでした')); im.src = src; });
+  return im;
+}
+
+/* 黙っている時・話している時の画像を、同じ範囲で切り取る(口パクがずれないように) */
+async function trimMember(m){
+  let imA, imB = null;
+  try{
+    imA = await loadForPixels(m.idle);
+    if(m.talk) imB = await loadForPixels(m.talk);
+  }catch(e){ throw new Error('画像を読み込めませんでした'); }
+  let bA, bB = null;
+  try{
+    bA = alphaBounds(imA);
+    if(imB) bB = alphaBounds(imB);
+  }catch(e){
+    throw new Error('URLの画像は切り取れません。画像ファイルで読み込み直してください');
+  }
+  if(!bA) return false;
+  const same = imB && imB.naturalWidth === imA.naturalWidth && imB.naturalHeight === imA.naturalHeight;
+  let uA = bA, uB = bB;
+  if(same && bB){
+    const x1 = Math.min(bA.x, bB.x), y1 = Math.min(bA.y, bB.y);
+    const x2 = Math.max(bA.x + bA.w, bB.x + bB.w), y2 = Math.max(bA.y + bA.h, bB.y + bB.h);
+    uA = uB = { x:x1, y:y1, w:x2 - x1, h:y2 - y1 };
+  }
+  if(uA.w === imA.naturalWidth && uA.h === imA.naturalHeight && (!imB || !uB || (uB.w === imB.naturalWidth && uB.h === imB.naturalHeight))) return false;
+  /* 画面上の大きさは、絵の大きさが変わらないように調整する */
+  const boxScale = Math.min(m.w / imA.naturalWidth, m.h / imA.naturalHeight);
+  const bottom = m.y + m.h, cx = m.x + m.w / 2;
+  m.idle = cropToData(imA, uA);
+  if(imB && uB) m.talk = cropToData(imB, uB);
+  m.w = R(uA.w * boxScale);
+  m.h = R(uA.h * boxScale);
+  m.x = R(cx - m.w / 2);
+  m.y = R(bottom - m.h);
+  return true;
+}
+
+const filePicker = document.createElement('input');
+filePicker.type = 'file';
+let filePickerCb = null;
+filePicker.addEventListener('change', () => {
+  const f = filePicker.files[0];
+  filePicker.value = '';
+  if(f && filePickerCb) filePickerCb(f);
+});
+function pickFile(accept, cb){
+  filePicker.accept = accept;
+  filePickerCb = cb;
+  filePicker.click();
+}
+
+/* ================= 名前のフォント ================= */
+const FONTS = [
+  { id:'default', label:'標準(Windowsのゴシック)', family:null, weight:700 },
+  { id:'M PLUS Rounded 1c', label:'丸ゴシック(M PLUS Rounded 1c)', g:'M+PLUS+Rounded+1c:wght@800', weight:800 },
+  { id:'Zen Maru Gothic', label:'やわらか丸ゴシック(Zen Maru Gothic)', g:'Zen+Maru+Gothic:wght@900', weight:900 },
+  { id:'Kosugi Maru', label:'小杉丸ゴシック(Kosugi Maru)', g:'Kosugi+Maru', weight:400 },
+  { id:'Noto Sans JP', label:'極太ゴシック(Noto Sans JP)', g:'Noto+Sans+JP:wght@900', weight:900 },
+  { id:'Dela Gothic One', label:'デラゴシック(Dela Gothic One)', g:'Dela+Gothic+One', weight:400 },
+  { id:'RocknRoll One', label:'ロックンロール(RocknRoll One)', g:'RocknRoll+One', weight:400 },
+  { id:'Mochiy Pop One', label:'もちポップ(Mochiy Pop One)', g:'Mochiy+Pop+One', weight:400 },
+  { id:'Reggae One', label:'レゲエ(Reggae One)', g:'Reggae+One', weight:400 },
+  { id:'DotGothic16', label:'ドット文字(DotGothic16)', g:'DotGothic16', weight:400 },
+  { id:'Yusei Magic', label:'手書き風(Yusei Magic)', g:'Yusei+Magic', weight:400 },
+  { id:'Kaisei Decol', label:'デコ明朝(Kaisei Decol)', g:'Kaisei+Decol:wght@700', weight:700 },
+  { id:'Noto Serif JP', label:'極太明朝(Noto Serif JP)', g:'Noto+Serif+JP:wght@900', weight:900 },
+  { id:'custom', label:'PCに入っているフォントを使う', family:null, weight:700 }
+];
+function curFont(){ return FONTS.find(f => f.id === state.nameFont) || FONTS[0]; }
+function fontImportURL(){
+  const f = curFont();
+  return f.g ? `https://fonts.googleapis.com/css2?family=${f.g}&display=swap` : '';
+}
+function fontFamilyCSS(){
+  const f = curFont();
+  const base = '"Yu Gothic UI","Meiryo","Hiragino Sans",sans-serif';
+  if(f.id === 'custom'){
+    const n = (state.nameFontCustom || '').trim();
+    return n ? `"${cssStr(n)}",${base}` : base;
+  }
+  if(f.id === 'default') return base;
+  return `"${f.id}",${base}`;
+}
+function updateFontUI(){
+  const sel = $('nameFontSel');
+  if(!sel.options.length){
+    FONTS.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.label; sel.append(o); });
+  }
+  sel.value = curFont().id;
+  const custom = curFont().id === 'custom';
+  $('nameFontCustomRow').style.display = custom ? '' : 'none';
+  $('nameFontHint').innerHTML = custom
+    ? '配信するPCに入っているフォントの名前をそのまま入力します。<b>そのPCに入っていないと標準の文字になります。</b>'
+    : (curFont().g ? 'ネットから読み込むフォントです。OBSがネットにつながっていれば、どのPCでも同じ見た目になります。' : 'Windowsに最初から入っている文字です。');
+  let link = $('nameFontLink');
+  const url = fontImportURL();
+  if(url){
+    if(!link){ link = document.createElement('link'); link.id = 'nameFontLink'; link.rel = 'stylesheet'; document.head.append(link); }
+    if(link.getAttribute('href') !== url) link.href = url;
+  }
+}
+
+/* ================= 見た目CSS(プレビューと出力で共通) ================= */
+function keyframesCSS(){
+  const p = state.motionPower;
+  return `@keyframes vis-hop{from{transform:translateY(0)}to{transform:translateY(-${p}px)}}
+@keyframes vis-shake{from{transform:rotate(-${(p/3).toFixed(1)}deg)}to{transform:rotate(${(p/3).toFixed(1)}deg)}}
+@keyframes vis-blink{from{opacity:1}to{opacity:.35}}`;
+}
+
+function idleDecl(){
+  return `border-radius:${radiusVal()};object-fit:${state.fit};filter:brightness(${state.idleBright/100});opacity:${state.idleOpacity/100};transition:filter .15s,opacity .15s,transform .15s`;
+}
+
+function speakDecl(){
+  const d = [];
+  let f = 'brightness(1)';
+  const c = state.colorMode === 'each' ? `var(--vis-oc,${state.outlineColor})` : state.outlineColor;
+  const w = state.outlineWidth;
+  if(state.outline === 'glow'){
+    f += ` drop-shadow(0 0 ${w}px ${c}) drop-shadow(0 0 ${Math.max(1, Math.round(w/2))}px ${c})`;
+  }
+  d.push(`filter:${f}`);
+  d.push('opacity:1');
+  if(state.outline === 'border') d.push(`box-shadow:0 0 0 ${w}px ${c}`);
+  const p = state.motionPower;
+  if(state.motion === 'hop') d.push('animation:vis-hop .3s ease-in-out infinite alternate');
+  if(state.motion === 'shake') d.push('animation:vis-shake .16s ease-in-out infinite alternate');
+  if(state.motion === 'scale') d.push(`transform:scale(${(1 + p/100).toFixed(2)})`);
+  if(state.motion === 'blink') d.push('animation:vis-blink .45s ease-in-out infinite alternate');
+  return d.join(';');
+}
+
+function tachieDecl(){
+  return 'border-radius:0!important;object-fit:contain!important;object-position:50% 100%;transform-origin:50% 100%;box-shadow:none!important';
+}
+function tachieSpeakDecl(){
+  const c = state.colorMode === 'each' ? `var(--vis-oc,${state.outlineColor})` : state.outlineColor;
+  const w = state.outlineWidth;
+  let f = 'brightness(1)';
+  if(state.outline === 'glow'){
+    f += ` drop-shadow(0 0 ${w}px ${c}) drop-shadow(0 0 ${Math.max(1, Math.round(w/2))}px ${c})`;
+  }else if(state.outline === 'border'){
+    const h = Math.max(1, Math.round(w/2));
+    f += ` drop-shadow(${h}px 0 0 ${c}) drop-shadow(-${h}px 0 0 ${c}) drop-shadow(0 ${h}px 0 ${c}) drop-shadow(0 -${h}px 0 ${c})`;
+  }
+  return `filter:${f};box-shadow:none!important`;
+}
+
+function nameDecl(){
+  const s = state;
+  const bg = hexA(s.nameBg, s.nameBgAlpha/100);
+  const d = [
+    'position:absolute','white-space:nowrap',`font-size:${s.nameSize}px`,`font-weight:${curFont().weight}`,
+    `color:${s.nameColor}`,'line-height:1.3',`font-family:${fontFamilyCSS()}`,
+    'pointer-events:none','z-index:2','left:50%'
+  ];
+  if(s.namePos === 'below') d.push('top:100%','transform:translateX(-50%)','margin-top:6px');
+  else if(s.namePos === 'above') d.push('bottom:100%','transform:translateX(-50%)','margin-bottom:6px');
+  else d.push('bottom:6px','transform:translateX(-50%)');
+  if(s.nameStyle === 'pill') d.push(`background:${bg}`,'padding:.12em .8em','border-radius:999px');
+  else if(s.nameStyle === 'rounded') d.push(`background:${bg}`,'padding:.12em .6em','border-radius:.35em');
+  else if(s.nameStyle === 'outline'){
+    const c = s.nameBg, o = Math.max(1, Math.round(s.nameSize/12));
+    const sh = [];
+    for(let a = 0; a < 16; a++){
+      const t = a / 16 * Math.PI * 2;
+      sh.push(`${(Math.cos(t)*o).toFixed(1)}px ${(Math.sin(t)*o).toFixed(1)}px 0 ${c}`);
+    }
+    d.push(`text-shadow:${sh.join(',')}`);
+  }
+  else d.push('text-shadow:0 2px 4px rgba(0,0,0,.85)');
+  return d.join(';');
+}
+
+function updateFx(){
+  $('fx').textContent = `${keyframesCSS()}
+#stage .av,#stage .ph{${idleDecl()}}
+#stage .item.speaking .av,#stage .item.speaking .ph{${speakDecl()}}
+#stage .item.tachie .av,#stage .item.tachie .ph{${tachieDecl()}}
+#stage .item.tachie.speaking .av,#stage .item.tachie.speaking .ph{${tachieSpeakDecl()}}
+#stage .nameTag{${nameDecl()}}`;
+}
+
+/* ================= 出力CSS ================= */
+function buildCSS(){
+  const s = state;
+  const L = [];
+  L.push('/* Disこん！(OBS用Discordアイコンメーカー)で作成 */');
+  if(fontImportURL()) L.push(`@import url("${fontImportURL()}");`);
+  L.push('body{background-color:rgba(0,0,0,0)!important;margin:0!important;padding:0!important;overflow:hidden!important}');
+  L.push('[class*="Voice_voiceContainer__"]{margin:0!important;padding:0!important}');
+  L.push(`[class*="Voice_voiceStates__"]{list-style:none!important;margin:0!important;padding:${s.margin}px!important;display:flex!important;flex-wrap:wrap;align-items:flex-start;gap:${s.gap}px}`);
+  L.push('[class*="Voice_voiceState__"]{position:relative!important;height:auto!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column;align-items:center;overflow:visible!important}');
+  if(s.unlisted === 'hide') L.push('[class*="Voice_voiceState__"]{display:none!important}');
+  L.push(`[class*="Voice_avatar__"]{width:${s.defaultSize}px!important;height:${s.defaultSize}px!important;margin:0!important;border:none!important;box-sizing:border-box;${idleDecl().replace('border-radius:'+radiusVal(), 'border-radius:'+radiusVal()+'!important')}}`);
+  L.push(`[class*="Voice_avatarSpeaking__"]{${speakDecl()}}`);
+  L.push(keyframesCSS());
+
+  state.members.forEach((m, i) => {
+    const uid = (m.uid || '').trim();
+    if(!validUid(uid)) return;
+    const id = cssStr(uid);
+    const li = `[class*="Voice_voiceState__"]:has(img[src*="${id}"])`;
+    L.push(`/* ${cssStr(m.label || 'メンバー').replace(/\*\//g,'')} */`);
+    if(m.hidden){
+      L.push(`${li}{display:none!important}`);
+      return;
+    }
+    const oc = (s.colorMode === 'each' && m.color) ? `;--vis-oc:${m.color}` : '';
+    L.push(`${li}{display:block!important;position:fixed!important;left:${R(m.x)}px;top:${R(m.y)}px;width:${R(m.w)}px;height:${R(m.h)}px!important;z-index:${i+1}${oc}}`);
+    L.push(`${li} [class*="Voice_avatar__"]{width:100%!important;height:100%!important}`);
+    L.push(`${li} [class*="Voice_user__"],${li} [class*="Voice_name__"]{display:none!important}`);
+    if(m.idle) L.push(`img[src*="${id}"]{content:url("${cssStr(m.idle)}")}`);
+    if(m.talk) L.push(`img[src*="${id}"][class*="Voice_avatarSpeaking__"]{content:url("${cssStr(m.talk)}")}`);
+    if(m.mode === 'tachie'){
+      L.push(`${li} [class*="Voice_avatar__"]{${tachieDecl()}}`);
+      L.push(`${li} [class*="Voice_avatarSpeaking__"]{${tachieSpeakDecl()}}`);
+    }
+    if(s.nameStyle !== 'none' && m.showName && m.label){
+      L.push(`${li}::after{content:"${cssStr(m.label)}";${nameDecl()}}`);
+    }
+  });
+  return L.join('\n');
+}
+
+function outputWarnings(){
+  const w = [];
+  state.members.forEach(m => {
+    const nm = m.label || '(名前なし)';
+    if(!m.uid) w.push(`「${nm}」はユーザーIDが空なので出力されません`);
+    else if(!validUid(m.uid)) w.push(`「${nm}」のユーザーIDが正しくありません(数字だけ・17〜19桁くらい)`);
+    else if(!m.hidden && !m.idle) w.push(`「${nm}」は画像が未設定なので、Discordのアイコンがそのまま映ります`);
+  });
+  if(!state.members.length) w.push('メンバーが登録されていません');
+  return w;
+}
+
+/* ================= 描画 ================= */
+const stage = $('stage');
+const itemEls = new Map();
+
+function renderAll(){
+  renderMemberList();
+  renderStage();
+  renderInspector();
+}
+
+function renderMemberList(){
+  const box = $('memberList');
+  box.innerHTML = '';
+  if(!state.members.length){
+    box.innerHTML = '<div class="empty">まだメンバーがいません</div>';
+    return;
+  }
+  state.members.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'm' + (sel.has(m.key) ? ' sel' : '');
+    const th = document.createElement('div');
+    th.className = 'thumb';
+    if(m.idle) th.style.backgroundImage = `url("${m.idle}")`;
+    else th.textContent = '?';
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = m.label || '(名前なし)';
+    el.append(th, nm);
+    if(m.mode === 'tachie'){ const b = document.createElement('span'); b.className = 'badge'; b.textContent = '立ち絵'; el.append(b); }
+    if(m.hidden){ const b = document.createElement('span'); b.className = 'badge hid'; b.textContent = '映さない'; el.append(b); }
+    if(!validUid(m.uid)){ const b = document.createElement('span'); b.className = 'badge warn'; b.textContent = 'ID未設定'; el.append(b); }
+    el.addEventListener('click', e => {
+      if(e.shiftKey || e.ctrlKey){
+        if(sel.has(m.key)) sel.delete(m.key); else sel.add(m.key);
+      }else{
+        sel = new Set([m.key]);
+      }
+      primary = m.key;
+      refreshSel();
+    });
+    box.append(el);
+  });
+}
+
+function renderStage(){
+  stage.style.width = state.canvasW + 'px';
+  stage.style.height = state.canvasH + 'px';
+  itemEls.forEach(el => el.remove());
+  itemEls.clear();
+  state.members.forEach((m, i) => {
+    if(m.hidden) return;
+    const el = document.createElement('div');
+    el.className = 'item' + (m.mode === 'tachie' ? ' tachie' : '');
+    el.dataset.key = m.key;
+    el.style.zIndex = i + 1;
+    if(m.color) el.style.setProperty('--vis-oc', m.color);
+    const box = document.createElement('div');
+    box.className = 'box';
+    const showTalk = speaking.has(m.key) && m.talk;
+    const src = showTalk ? m.talk : m.idle;
+    if(src){
+      const img = document.createElement('img');
+      img.className = 'av';
+      img.src = src;
+      img.draggable = false;
+      box.append(img);
+    }else{
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      ph.textContent = (m.label || 'メンバー') + '\n(画像なし)';
+      ph.style.whiteSpace = 'pre-line';
+      box.append(ph);
+    }
+    el.append(box);
+    if(state.nameStyle !== 'none' && m.showName && m.label){
+      const nt = document.createElement('div');
+      nt.className = 'nameTag';
+      nt.textContent = m.label;
+      el.append(nt);
+    }
+    const sf = document.createElement('div'); sf.className = 'selFrame';
+    const hd = document.createElement('div'); hd.className = 'handle';
+    el.append(sf, hd);
+    if(sel.has(m.key)) el.classList.add('sel');
+    if(speaking.has(m.key)) el.classList.add('speaking');
+    placeItem(m, el);
+
+    el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('dropover'); });
+    el.addEventListener('dragleave', () => el.classList.remove('dropover'));
+    el.addEventListener('drop', async e => {
+      e.preventDefault();
+      e.stopPropagation();
+      el.classList.remove('dropover');
+      const shift = e.shiftKey;
+      try{
+        const f = await fileFromDataTransfer(e.dataTransfer);
+        if(!f) return;
+        const d = await fileToData(f);
+        applyImage(m, shift ? 'talk' : 'idle', d);
+        toast(shift ? '話している時の画像を設定しました' : '黙っている時の画像を設定しました');
+      }catch(err){ toast(err.message); }
+    });
+
+    stage.append(el);
+    itemEls.set(m.key, el);
+  });
+  $('sizeInfo').textContent = `${state.canvasW} × ${state.canvasH}`;
+  updateGroupBox();
+  fit();
+}
+
+function placeItem(m, el){
+  el = el || itemEls.get(m.key);
+  if(!el) return;
+  el.style.left = m.x + 'px';
+  el.style.top = m.y + 'px';
+  el.style.width = m.w + 'px';
+  el.style.height = m.h + 'px';
+}
+
+function refreshSel(){
+  if(primary && !sel.has(primary)) primary = sel.size ? [...sel][sel.size-1] : null;
+  if(!primary && sel.size) primary = [...sel][0];
+  itemEls.forEach((el, k) => el.classList.toggle('sel', sel.has(k)));
+  renderMemberList();
+  renderInspector();
+  updateGroupBox();
+}
+
+function selVisible(){ return [...sel].map(getM).filter(m => m && !m.hidden); }
+
+function updateGroupBox(){
+  const gb = $('groupBox');
+  const arr = selVisible();
+  stage.classList.toggle('multi', arr.length >= 2);
+  if(arr.length < 2){ gb.style.display = 'none'; return; }
+  const b = boundsOf(arr);
+  gb.style.display = 'block';
+  gb.style.left = b.x + 'px';
+  gb.style.top = b.y + 'px';
+  gb.style.width = (b.r - b.x) + 'px';
+  gb.style.height = (b.b - b.y) + 'px';
+  $('gTag').textContent = `${arr.length}人選択中　${R(b.r - b.x)} × ${R(b.b - b.y)}`;
+}
+
+function setSpeaking(key, on){
+  if(on) speaking.add(key); else speaking.delete(key);
+  const m = getM(key);
+  const el = itemEls.get(key);
+  if(!el || !m) return;
+  el.classList.toggle('speaking', on);
+  const img = el.querySelector('img.av');
+  if(img){
+    const src = (on && m.talk) ? m.talk : m.idle;
+    if(img.getAttribute('src') !== src) img.src = src;
+  }
+}
+
+function fit(){
+  const vp = $('viewport').getBoundingClientRect();
+  if(!vp.width || !vp.height) return;
+  const W = state.canvasW, H = state.canvasH;
+  scale = Math.min((vp.width - 40) / W, (vp.height - 40) / H);
+  if(scale <= 0) scale = 0.1;
+  const ox = (vp.width - W * scale) / 2;
+  const oy = (vp.height - H * scale) / 2;
+  $('stageWrap').style.transform = `translate(${ox}px,${oy}px) scale(${scale})`;
+  stage.style.setProperty('--inv', (1/scale).toFixed(3));
+}
+window.addEventListener('resize', fit);
+
+/* ================= 右パネル(選択中) ================= */
+function renderInspector(){
+  const m = primary ? getM(primary) : null;
+  $('inspEmpty').style.display = m ? 'none' : '';
+  $('inspBody').style.display = m ? '' : 'none';
+  $('inspTitle').textContent = sel.size > 1 ? `選択中のメンバー(${sel.size}人選択中)` : '選択中のメンバー';
+  if(!m) return;
+  $('iLabel').value = m.label;
+  $('iUid').value = m.uid;
+  $('iShowName').checked = m.showName;
+  $$('#iModeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.v === (m.mode || 'icon')));
+  $('iTachieBox').style.display = m.mode === 'tachie' ? '' : 'none';
+  $('iLock').checked = m.lock;
+  $('iHidden').checked = m.hidden;
+  $('iColor').value = m.color || state.outlineColor;
+  $('iColorRow').style.display = state.colorMode === 'each' ? '' : 'none';
+  renderInspectorValues();
+  updateUidHint(m);
+  setPrev('iIdlePrev', m.idle);
+  setPrev('iTalkPrev', m.talk);
+  $('iIdleUrl').value = (m.idle && !m.idle.startsWith('data:')) ? m.idle : '';
+  $('iIdleUrl').placeholder = (m.idle && m.idle.startsWith('data:')) ? 'ファイルから読み込み済み(URLに変える時は貼る)' : 'または画像のURLを貼る';
+  $('iTalkUrl').value = (m.talk && !m.talk.startsWith('data:')) ? m.talk : '';
+  $('iTalkUrl').placeholder = (m.talk && m.talk.startsWith('data:')) ? 'ファイルから読み込み済み(URLに変える時は貼る)' : 'または画像のURLを貼る';
+}
+
+function renderInspectorValues(){
+  const m = primary ? getM(primary) : null;
+  if(!m) return;
+  const act = document.activeElement;
+  const set = (id, v) => { if(act !== $(id)) $(id).value = R(v); };
+  set('iX', m.x); set('iY', m.y); set('iW', m.w); set('iH', m.h);
+}
+
+function updateUidHint(m){
+  const h = $('iUidHint');
+  if(!m.uid) h.innerHTML = 'Discordの「設定」→「詳細設定」→「開発者モード」をオン → 相手を右クリック →「ユーザーIDをコピー」';
+  else if(!validUid(m.uid)) h.innerHTML = '<span class="warnTxt">IDは数字だけです(17〜19桁くらい)</span>';
+  else h.innerHTML = '<span class="okTxt">OK</span>　※この人がDiscordで自分のアイコン画像を設定していないと見分けられません';
+}
+
+function setPrev(id, src){
+  const p = $(id);
+  p.innerHTML = '';
+  if(src){
+    const im = document.createElement('img');
+    im.src = src;
+    p.append(im);
+  }else p.textContent = 'なし';
+}
+
+function curM(){ return primary ? getM(primary) : null; }
+
+$('iLabel').addEventListener('input', e => {
+  const m = curM(); if(!m) return;
+  m.label = e.target.value;
+  renderMemberList(); renderStage(); save();
+});
+$('iUid').addEventListener('input', e => {
+  const m = curM(); if(!m) return;
+  m.uid = e.target.value.replace(/[^\d]/g, '');
+  if(e.target.value !== m.uid) e.target.value = m.uid;
+  updateUidHint(m); renderMemberList(); save();
+});
+$('iModeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const targets = sel.size ? [...sel].map(getM).filter(Boolean) : (curM() ? [curM()] : []);
+  targets.forEach(m => { m.mode = b.dataset.v; });
+  renderAll(); save();
+  if(b.dataset.v === 'tachie') toast('立ち絵モードにしました。余白が多い画像は「透明な余白を切り取る」がおすすめです');
+});
+$('iTrim').addEventListener('click', async () => {
+  const m = curM(); if(!m) return;
+  if(!m.idle) return toast('先に画像を設定してください');
+  try{
+    const r = await trimMember(m);
+    if(!r) return toast('切り取れる透明な余白はありませんでした');
+    renderAll(); save();
+    toast('透明な余白を切り取りました');
+  }catch(err){ toast(err.message); }
+});
+$('iShowName').addEventListener('change', e => { const m = curM(); if(!m) return; m.showName = e.target.checked; renderStage(); save(); });
+$('iColor').addEventListener('input', e => {
+  const targets = sel.size ? [...sel].map(getM).filter(Boolean) : (curM() ? [curM()] : []);
+  targets.forEach(m => {
+    m.color = e.target.value;
+    const el = itemEls.get(m.key);
+    if(el) el.style.setProperty('--vis-oc', m.color);
+  });
+  save();
+});
+$('iColorAll').addEventListener('click', () => {
+  state.members.forEach((m, i) => { m.color = PALETTE[i % PALETTE.length]; });
+  renderAll(); save();
+  toast('全員に別々の色を振り分けました');
+});
+$('iLock').addEventListener('change', e => { const m = curM(); if(!m) return; m.lock = e.target.checked; save(); });
+$('iHidden').addEventListener('change', e => {
+  const m = curM(); if(!m) return;
+  m.hidden = e.target.checked;
+  renderAll(); save();
+});
+[['iX','x'],['iY','y'],['iW','w'],['iH','h']].forEach(([id, k]) => {
+  $(id).addEventListener('input', e => {
+    const m = curM(); if(!m) return;
+    let v = Number(e.target.value);
+    if(!isFinite(v)) return;
+    if(k === 'w' || k === 'h') v = Math.max(10, v);
+    if(m.lock && (k === 'w' || k === 'h')){
+      const ar = m.w / m.h;
+      if(k === 'w'){ m.w = v; m.h = R(v / ar); }
+      else { m.h = v; m.w = R(v * ar); }
+    }else m[k] = v;
+    placeItem(m);
+    renderInspectorValues();
+    updateGroupBox();
+    save();
+  });
+});
+$('iIdleFile').addEventListener('click', () => {
+  const m = curM(); if(!m) return;
+  pickFile('image/*', async f => { try{ applyImage(m, 'idle', await fileToData(f)); }catch(err){ toast(err.message); } });
+});
+$('iTalkFile').addEventListener('click', () => {
+  const m = curM(); if(!m) return;
+  pickFile('image/*', async f => { try{ applyImage(m, 'talk', await fileToData(f)); }catch(err){ toast(err.message); } });
+});
+$('iIdleClear').addEventListener('click', () => { const m = curM(); if(!m) return; m.idle = ''; renderAll(); save(); });
+$('iTalkClear').addEventListener('click', () => { const m = curM(); if(!m) return; m.talk = ''; renderAll(); save(); });
+$('iIdleUrl').addEventListener('change', e => { const m = curM(); if(!m) return; const v = e.target.value.trim(); if(v) applyImage(m, 'idle', v); });
+$('iTalkUrl').addEventListener('change', e => { const m = curM(); if(!m) return; const v = e.target.value.trim(); if(v) applyImage(m, 'talk', v); });
+
+$('iFront').addEventListener('click', () => {
+  const m = curM(); if(!m) return;
+  const i = state.members.indexOf(m);
+  if(i < state.members.length - 1){ state.members.splice(i, 1); state.members.splice(i + 1, 0, m); renderAll(); save(); }
+});
+$('iBack').addEventListener('click', () => {
+  const m = curM(); if(!m) return;
+  const i = state.members.indexOf(m);
+  if(i > 0){ state.members.splice(i, 1); state.members.splice(i - 1, 0, m); renderAll(); save(); }
+});
+$('iDup').addEventListener('click', () => {
+  const m = curM(); if(!m) return;
+  const c = JSON.parse(JSON.stringify(m));
+  c.key = genKey(); c.x += 30; c.y += 30; c.label = m.label + ' のコピー'; c.uid = '';
+  state.members.splice(state.members.indexOf(m) + 1, 0, c);
+  sel = new Set([c.key]); primary = c.key;
+  renderAll(); save();
+});
+$('iDel').addEventListener('click', () => {
+  const targets = sel.size ? [...sel] : (primary ? [primary] : []);
+  if(!targets.length) return;
+  if(!confirm(targets.length > 1 ? `${targets.length}人を削除しますか？` : `「${getM(targets[0]).label}」を削除しますか？`)) return;
+  state.members = state.members.filter(m => !targets.includes(m.key));
+  sel.clear(); primary = null;
+  renderAll(); save();
+});
+
+/* ================= メンバー追加 ================= */
+$('btnAdd').addEventListener('click', () => {
+  const n = state.members.length;
+  const s = 160;
+  const ns = nameSpace();
+  let x = state.margin + n * (s + state.gap);
+  let y = state.canvasH - state.margin - s - (state.namePos === 'below' ? ns : 0);
+  const perRow = Math.max(1, Math.floor((state.canvasW - state.margin * 2 + state.gap) / (s + state.gap)));
+  if(n >= perRow){
+    x = state.margin + (n % perRow) * (s + state.gap);
+    y -= Math.floor(n / perRow) * (s + state.gap + ns);
+  }
+  const m = { key:genKey(), uid:'', label:'メンバー' + (n + 1), showName:true, idle:'', talk:'', mode:'icon', x, y, w:s, h:s, lock:true, hidden:false, color:nextColor() };
+  state.members.push(m);
+  sel = new Set([m.key]); primary = m.key;
+  renderAll(); save();
+  $('iLabel').focus(); $('iLabel').select();
+});
+
+/* ================= 画像の持ち込み(ドロップ・貼り付け) ================= */
+/* ドロップされた物から画像ファイルを取り出す。ファイルが無ければURLから取りに行く */
+async function fileFromDataTransfer(dt){
+  if(!dt) return null;
+  const files = [...(dt.files || [])].filter(f => f.type.startsWith('image/'));
+  if(files.length) return files[0];
+  if(dt.files && dt.files.length) throw new Error('画像ファイルではありません');
+  let url = '';
+  const uri = dt.getData && dt.getData('text/uri-list');
+  if(uri) url = uri.split(/\r?\n/).find(l => l && !l.startsWith('#')) || '';
+  if(!url){
+    const html = dt.getData && dt.getData('text/html');
+    const m = html && html.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if(m) url = m[1];
+  }
+  if(!url){
+    const t = dt.getData && dt.getData('text/plain');
+    if(t && /^https?:\/\//.test(t.trim())) url = t.trim();
+  }
+  if(!url){
+    const types = [...(dt.types || [])].join(' / ') || 'なし';
+    throw new Error('画像を受け取れませんでした(受け取った形式: ' + types + ')');
+  }
+  return await fileFromURL(url);
+}
+
+async function fileFromURL(url){
+  if(url.startsWith('data:image/')){
+    const r = await fetch(url);
+    const b = await r.blob();
+    return new File([b], 'image', { type:b.type });
+  }
+  try{
+    const r = await fetch(url, { mode:'cors' });
+    if(!r.ok) throw new Error();
+    const b = await r.blob();
+    if(!b.type.startsWith('image/')) throw new Error();
+    return new File([b], 'image', { type:b.type });
+  }catch(e){
+    throw new Error('この画像は直接読み込めませんでした。一度PCに保存してからドロップするか、「画像をコピー」してCtrl+Vで貼り付けてください');
+  }
+}
+
+/* 画像から新しいメンバーを作る(画面の何もない所にドロップ・貼り付けした時) */
+async function addMemberFromFile(f, cx, cy){
+  const d = await fileToData(f);
+  const im = await loadImg(d);
+  const ar = im.naturalWidth / im.naturalHeight || 1;
+  const tachie = transparentRatio(im) > 0.3;
+  let w, h;
+  if(ar >= 1){ w = 220; h = R(220 / ar); } else { h = tachie ? 360 : 220; w = R(h * ar); }
+  const n = state.members.length;
+  const m = { key:genKey(), uid:'', label:'メンバー' + (n + 1), showName:true, idle:d, talk:'', mode: tachie ? 'tachie' : 'icon',
+    x:R(cx - w/2), y:R(cy - h/2), w, h, lock:true, hidden:false, color:nextColor() };
+  state.members.push(m);
+  sel = new Set([m.key]); primary = m.key;
+  renderAll(); save();
+  toast(tachie ? '背景が透明な画像なので、立ち絵としてメンバーを追加しました。ユーザーIDを入れてください' : 'メンバーを追加しました。ユーザーIDを入れてください');
+}
+
+stage.addEventListener('dragover', e => { e.preventDefault(); });
+stage.addEventListener('drop', async e => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  const cx = (e.clientX - r.left) / scale, cy = (e.clientY - r.top) / scale;
+  try{
+    const f = await fileFromDataTransfer(e.dataTransfer);
+    if(!f) return;
+    await addMemberFromFile(f, cx, cy);
+  }catch(err){ toast(err.message); }
+});
+/* 画面の外に落としてブラウザが画像を開いてしまうのを防ぐ */
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+/* Ctrl+V で画像を貼り付け:1人選んでいればその人の画像に、選んでいなければ新しいメンバーに */
+document.addEventListener('paste', async e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if(tag === 'input' || tag === 'textarea') return;
+  const items = [...(e.clipboardData ? e.clipboardData.items : [])];
+  const it = items.find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  let f = it ? it.getAsFile() : null;
+  try{
+    if(!f){
+      const t = e.clipboardData && e.clipboardData.getData('text/plain');
+      if(t && /^https?:\/\/\S+$/.test(t.trim())) f = await fileFromURL(t.trim());
+    }
+    if(!f){
+      const types = items.map(i => i.type || i.kind).join(' / ') || 'なし';
+      toast('貼り付けに画像が入っていませんでした(中身: ' + types + ')');
+      return;
+    }
+    e.preventDefault();
+    const m = (sel.size === 1 && primary) ? getM(primary) : null;
+    if(m){
+      applyImage(m, 'idle', await fileToData(f));
+      toast(`「${m.label}」の黙っている時の画像にしました`);
+    }else{
+      await addMemberFromFile(f, state.canvasW / 2, state.canvasH / 2);
+    }
+  }catch(err){ toast(err.message); }
+});
+
+/* ================= ドラッグ・リサイズ ================= */
+let drag = null;
+const gv = $('gv'), gh = $('gh');
+
+function hideGuides(){ gv.style.display = 'none'; gh.style.display = 'none'; }
+
+stage.addEventListener('pointerdown', e => {
+  if(e.button !== 0) return;
+  if(e.target.closest('.ghandle')){
+    const arr = selVisible();
+    if(arr.length < 2) return;
+    drag = { mode:'gresize', sx:e.clientX, sy:e.clientY, b:boundsOf(arr),
+      starts:arr.map(mm => ({ mm, x:mm.x, y:mm.y, w:mm.w, h:mm.h })) };
+    stage.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    return;
+  }
+  const handle = e.target.closest('.handle');
+  const item = e.target.closest('.item');
+  if(!item){
+    const add = e.shiftKey || e.ctrlKey;
+    const r = stage.getBoundingClientRect();
+    const px = (e.clientX - r.left) / scale, py = (e.clientY - r.top) / scale;
+    drag = { mode:'marquee', ox:px, oy:py, base: add ? new Set(sel) : new Set(), moved:false };
+    if(!add){ sel.clear(); primary = null; refreshSel(); }
+    stage.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    return;
+  }
+  const key = item.dataset.key;
+  const m = getM(key);
+  if(!m) return;
+  if(handle){
+    sel = sel.has(key) ? sel : new Set([key]);
+    primary = key;
+    refreshSel();
+    drag = { mode:'resize', m, sx:e.clientX, sy:e.clientY, w0:m.w, h0:m.h };
+  }else{
+    if(e.shiftKey || e.ctrlKey){
+      if(sel.has(key)) sel.delete(key); else sel.add(key);
+    }else if(!sel.has(key)){
+      sel = new Set([key]);
+    }
+    primary = sel.has(key) ? key : null;
+    refreshSel();
+    if(!sel.has(key)) return;
+    drag = { mode:'move', m, sx:e.clientX, sy:e.clientY,
+      starts:[...sel].map(k => { const mm = getM(k); return { mm, x:mm.x, y:mm.y }; }).filter(s => s.mm && !s.mm.hidden) };
+  }
+  stage.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+
+stage.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const dx = (e.clientX - drag.sx) / scale;
+  const dy = (e.clientY - drag.sy) / scale;
+  const W = state.canvasW, H = state.canvasH;
+  const g = state.gridSize;
+  const free = e.altKey;
+
+  if(drag.mode === 'marquee'){
+    const r = stage.getBoundingClientRect();
+    const px = (e.clientX - r.left) / scale, py = (e.clientY - r.top) / scale;
+    const x1 = Math.min(drag.ox, px), y1 = Math.min(drag.oy, py);
+    const x2 = Math.max(drag.ox, px), y2 = Math.max(drag.oy, py);
+    if(Math.abs(x2 - x1) * scale > 3 || Math.abs(y2 - y1) * scale > 3) drag.moved = true;
+    if(!drag.moved) return;
+    const mq = $('marquee');
+    mq.style.display = 'block';
+    mq.style.left = x1 + 'px'; mq.style.top = y1 + 'px';
+    mq.style.width = (x2 - x1) + 'px'; mq.style.height = (y2 - y1) + 'px';
+    const next = new Set(drag.base);
+    state.members.forEach(m => {
+      if(m.hidden) return;
+      if(m.x < x2 && m.x + m.w > x1 && m.y < y2 && m.y + m.h > y1) next.add(m.key);
+    });
+    sel = next;
+    itemEls.forEach((el, k) => el.classList.toggle('sel', sel.has(k)));
+    updateGroupBox();
+    return;
+  }
+
+  if(drag.mode === 'gresize'){
+    const b = drag.b;
+    const bw = Math.max(1, b.r - b.x), bh = Math.max(1, b.b - b.y);
+    let f = ((bw + dx) + (bh + dy)) / (bw + bh);
+    const minW = Math.min(...drag.starts.map(s => s.w)), minH = Math.min(...drag.starts.map(s => s.h));
+    f = Math.max(f, 10 / minW, 10 / minH, 0.02);
+    drag.starts.forEach(s => {
+      s.mm.x = R(b.x + (s.x - b.x) * f);
+      s.mm.y = R(b.y + (s.y - b.y) * f);
+      s.mm.w = R(s.w * f);
+      s.mm.h = R(s.h * f);
+      placeItem(s.mm);
+    });
+    renderInspectorValues();
+    updateGroupBox();
+    return;
+  }
+
+  if(drag.mode === 'move'){
+    const pm = drag.m;
+    const ps = drag.starts.find(s => s.mm === pm) || drag.starts[0];
+    let x = ps.x + dx, y = ps.y + dy;
+    if(state.snapGrid && !free){ x = Math.round(x / g) * g; y = Math.round(y / g) * g; }
+    hideGuides();
+    if(state.snapGuide && !free){
+      const th = 8 / scale;
+      const xs = [0, W/2, W], ys = [0, H/2, H];
+      state.members.forEach(o => {
+        if(o.hidden || sel.has(o.key)) return;
+        xs.push(o.x, o.x + o.w/2, o.x + o.w);
+        ys.push(o.y, o.y + o.h/2, o.y + o.h);
+      });
+      let best = null;
+      [x, x + pm.w/2, x + pm.w].forEach(ed => xs.forEach(t => {
+        const d = t - ed;
+        if(Math.abs(d) < th && (!best || Math.abs(d) < Math.abs(best.d))) best = { d, t };
+      }));
+      if(best){ x += best.d; gv.style.left = best.t + 'px'; gv.style.display = 'block'; }
+      let bestY = null;
+      [y, y + pm.h/2, y + pm.h].forEach(ed => ys.forEach(t => {
+        const d = t - ed;
+        if(Math.abs(d) < th && (!bestY || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, t };
+      }));
+      if(bestY){ y += bestY.d; gh.style.top = bestY.t + 'px'; gh.style.display = 'block'; }
+    }
+    const fdx = x - ps.x, fdy = y - ps.y;
+    drag.starts.forEach(s => { s.mm.x = R(s.x + fdx); s.mm.y = R(s.y + fdy); placeItem(s.mm); });
+  }else{
+    const m = drag.m;
+    const lock = m.lock !== e.shiftKey;
+    let w = Math.max(10, drag.w0 + dx);
+    let h;
+    if(lock) h = w / (drag.w0 / drag.h0);
+    else h = Math.max(10, drag.h0 + dy);
+    if(state.snapGrid && !free){
+      w = Math.max(g, Math.round(w / g) * g);
+      h = lock ? w / (drag.w0 / drag.h0) : Math.max(g, Math.round(h / g) * g);
+    }
+    m.w = R(w); m.h = R(h);
+    placeItem(m);
+  }
+  renderInspectorValues();
+  updateGroupBox();
+});
+
+function endDrag(){
+  if(!drag) return;
+  if(drag.mode === 'marquee'){
+    $('marquee').style.display = 'none';
+    drag = null;
+    primary = null;
+    refreshSel();
+    return;
+  }
+  drag = null;
+  hideGuides();
+  renderInspectorValues();
+  updateGroupBox();
+  save();
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
+
+stage.addEventListener('dblclick', e => {
+  const item = e.target.closest('.item');
+  if(!item) return;
+  const k = item.dataset.key;
+  setSpeaking(k, !speaking.has(k));
+});
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if($('modal').classList.contains('show')){
+    if(e.key === 'Escape') closeModal();
+    return;
+  }
+  if(e.ctrlKey && !e.altKey && (e.key === 'a' || e.key === 'A')){
+    e.preventDefault();
+    selectAll();
+    return;
+  }
+  const dir = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
+  if(dir && sel.size){
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    sel.forEach(k => { const m = getM(k); if(!m) return; m.x += dir[0] * step; m.y += dir[1] * step; placeItem(m); });
+    renderInspectorValues();
+    updateGroupBox();
+    save();
+  }
+  if(e.key === 'Escape'){ sel.clear(); primary = null; refreshSel(); }
+});
+
+function selectAll(){
+  sel = new Set(state.members.filter(m => !m.hidden).map(m => m.key));
+  primary = null;
+  refreshSel();
+  if(sel.size) toast(`${sel.size}人を選択しました。ドラッグか矢印キーでまとめて動かせます`);
+}
+$('btnSelAll').addEventListener('click', selectAll);
+
+/* ================= 整列 ================= */
+function groupForAlign(){
+  const vis = state.members.filter(m => !m.hidden);
+  const s = vis.filter(m => sel.has(m.key));
+  return s.length ? s : vis;
+}
+function boundsOf(arr){
+  return {
+    x: Math.min(...arr.map(m => m.x)),
+    y: Math.min(...arr.map(m => m.y)),
+    r: Math.max(...arr.map(m => m.x + m.w)),
+    b: Math.max(...arr.map(m => m.y + m.h))
+  };
+}
+function commit(){
+  state.members.forEach(m => { m.x = R(m.x); m.y = R(m.y); m.w = R(m.w); m.h = R(m.h); });
+  renderStage();
+  renderInspectorValues();
+  save();
+}
+
+$$('[data-align]').forEach(b => b.addEventListener('click', () => {
+  const g = groupForAlign();
+  if(!g.length) return toast('メンバーがいません');
+  const toCanvas = sel.size === 1 || g.length === 1;
+  const bd = toCanvas ? { x:0, y:0, r:state.canvasW, b:state.canvasH } : boundsOf(g);
+  const k = b.dataset.align;
+  g.forEach(m => {
+    if(k === 'left') m.x = bd.x;
+    if(k === 'hcenter') m.x = (bd.x + bd.r) / 2 - m.w / 2;
+    if(k === 'right') m.x = bd.r - m.w;
+    if(k === 'top') m.y = bd.y;
+    if(k === 'vcenter') m.y = (bd.y + bd.b) / 2 - m.h / 2;
+    if(k === 'bottom') m.y = bd.b - m.h;
+  });
+  commit();
+}));
+
+$$('[data-dist]').forEach(b => b.addEventListener('click', () => {
+  const g = groupForAlign();
+  if(g.length < 3) return toast('3人以上いる時に使えます');
+  if(b.dataset.dist === 'h'){
+    g.sort((a, c) => a.x - c.x);
+    const bd = boundsOf(g);
+    const sp = (bd.r - bd.x - g.reduce((s, m) => s + m.w, 0)) / (g.length - 1);
+    let cx = bd.x;
+    g.forEach(m => { m.x = cx; cx += m.w + sp; });
+  }else{
+    g.sort((a, c) => a.y - c.y);
+    const bd = boundsOf(g);
+    const sp = (bd.b - bd.y - g.reduce((s, m) => s + m.h, 0)) / (g.length - 1);
+    let cy = bd.y;
+    g.forEach(m => { m.y = cy; cy += m.h + sp; });
+  }
+  commit();
+}));
+
+function groupScale(f){
+  const g = groupForAlign();
+  if(!g.length) return toast('メンバーがいません');
+  if(!isFinite(f) || f <= 0) return;
+  const b = boundsOf(g);
+  const cx = (b.x + b.r) / 2, cy = (b.y + b.b) / 2;
+  g.forEach(m => {
+    m.x = cx + (m.x - cx) * f;
+    m.y = cy + (m.y - cy) * f;
+    m.w = Math.max(10, m.w * f);
+    m.h = Math.max(10, m.h * f);
+  });
+  commit();
+}
+$$('[data-gscale]').forEach(b => b.addEventListener('click', () => groupScale(Number(b.dataset.gscale))));
+$('btnScaleInput').addEventListener('click', () => {
+  const v = prompt('何％の大きさにしますか？(例: 80 で8割の大きさ、150 で1.5倍)', '100');
+  if(v === null) return;
+  const n = Number(String(v).replace(/[％%\s]/g, '').replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)));
+  if(!isFinite(n) || n <= 0) return toast('数字で入力してください');
+  groupScale(n / 100);
+});
+
+function sameSize(byHeight){
+  const g = groupForAlign();
+  if(g.length < 2) return toast('2人以上いる時に使えます');
+  const ref = (primary && g.find(m => m.key === primary)) || g[0];
+  g.forEach(m => {
+    if(m === ref) return;
+    const ar = m.w / m.h;
+    if(byHeight){ m.h = ref.h; m.w = m.lock ? ref.h * ar : ref.w; }
+    else { m.w = ref.w; m.h = m.lock ? ref.w / ar : ref.h; }
+  });
+  commit();
+  toast(`「${ref.label}」に合わせました`);
+}
+$('btnSameSize').addEventListener('click', () => sameSize(true));
+$('btnSameSizeW').addEventListener('click', () => sameSize(false));
+
+$$('[data-arrange]').forEach(b => b.addEventListener('click', () => {
+  const g = groupForAlign();
+  if(!g.length) return toast('メンバーがいません');
+  const W = state.canvasW, H = state.canvasH, gap = state.gap, mg = state.margin;
+  const ns = nameSpace();
+  const below = state.namePos === 'below' ? ns : 0;
+  const above = state.namePos === 'above' ? ns : 0;
+  const k = b.dataset.arrange;
+  if(k === 'bottom' || k === 'top'){
+    g.sort((a, c) => a.x - c.x);
+    const total = g.reduce((s, m) => s + m.w, 0) + gap * (g.length - 1);
+    let cx = (W - total) / 2;
+    g.forEach(m => {
+      m.x = cx; cx += m.w + gap;
+      m.y = k === 'bottom' ? H - mg - below - m.h : mg + above;
+    });
+  }else{
+    g.sort((a, c) => a.y - c.y);
+    const total = g.reduce((s, m) => s + m.h + above + below, 0) + gap * (g.length - 1);
+    let cy = (H - total) / 2;
+    g.forEach(m => {
+      m.y = cy + above; cy += m.h + above + below + gap;
+      m.x = k === 'left' ? mg : W - mg - m.w;
+    });
+  }
+  commit();
+}));
+
+/* ================= 全体設定のバインド ================= */
+function syncGlobals(){
+  updateFontUI();
+  $$('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    el.value = state[k];
+  });
+  $$('[data-seg]').forEach(seg => {
+    const k = seg.dataset.seg;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.v === state[k]));
+  });
+  $$('[data-show]').forEach(el => { el.textContent = state[el.dataset.show] + (el.dataset.unit || ''); });
+  const p = `${state.canvasW}x${state.canvasH}`;
+  $('canvasPreset').value = [...$('canvasPreset').options].some(o => o.value === p) ? p : 'custom';
+  updateColorModeUI();
+  $('btnSnapGuide').classList.toggle('on', state.snapGuide);
+  $('btnSnapGrid').classList.toggle('on', state.snapGrid);
+}
+
+function onGlobalChange(structural){
+  $$('[data-show]').forEach(el => { el.textContent = state[el.dataset.show] + (el.dataset.unit || ''); });
+  updateFx();
+  if(structural) renderStage();
+  save();
+}
+
+$$('[data-k]').forEach(el => {
+  el.addEventListener('input', () => {
+    const k = el.dataset.k;
+    const isNum = el.type === 'number' || el.type === 'range';
+    let v = isNum ? Number(el.value) : el.value;
+    if(isNum && !isFinite(v)) return;
+    if(k === 'canvasW' || k === 'canvasH'){
+      if(v < 100) return;
+      state[k] = v;
+      const p = `${state.canvasW}x${state.canvasH}`;
+      $('canvasPreset').value = [...$('canvasPreset').options].some(o => o.value === p) ? p : 'custom';
+      onGlobalChange(true);
+      return;
+    }
+    state[k] = v;
+    if(k === 'nameFont' || k === 'nameFontCustom') updateFontUI();
+    onGlobalChange(k === 'nameSize' || k === 'nameFont' || k === 'nameFontCustom');
+  });
+});
+
+$$('[data-seg]').forEach(seg => {
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if(!b) return;
+    const k = seg.dataset.seg;
+    state[k] = b.dataset.v;
+    seg.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+    if(k === 'colorMode'){ updateColorModeUI(); renderInspector(); }
+    onGlobalChange(k === 'nameStyle');
+  });
+});
+
+function updateColorModeUI(){
+  const each = state.colorMode === 'each';
+  $('outlineColorLabel').textContent = each ? '基本の色' : '色';
+  $('colorModeHint').style.display = each ? '' : 'none';
+}
+
+$('canvasPreset').addEventListener('change', e => {
+  const v = e.target.value;
+  if(v === 'custom') return;
+  const [w, h] = v.split('x').map(Number);
+  state.canvasW = w; state.canvasH = h;
+  syncGlobals();
+  onGlobalChange(true);
+});
+
+$('btnSnapGuide').addEventListener('click', () => { state.snapGuide = !state.snapGuide; syncGlobals(); save(); });
+$('btnSnapGrid').addEventListener('click', () => { state.snapGrid = !state.snapGrid; syncGlobals(); save(); });
+
+/* ================= プレビュー操作 ================= */
+function stopDemo(){
+  if(demoTimer){ clearInterval(demoTimer); demoTimer = null; }
+  $('btnDemo').classList.remove('on');
+  $('btnDemo').textContent = '自動デモ';
+}
+$('btnTalkAll').addEventListener('click', () => { stopDemo(); state.members.forEach(m => setSpeaking(m.key, true)); });
+$('btnMuteAll').addEventListener('click', () => { stopDemo(); state.members.forEach(m => setSpeaking(m.key, false)); });
+$('btnDemo').addEventListener('click', () => {
+  if(demoTimer){ stopDemo(); state.members.forEach(m => setSpeaking(m.key, false)); return; }
+  $('btnDemo').classList.add('on');
+  $('btnDemo').textContent = 'デモを止める';
+  demoTimer = setInterval(() => {
+    state.members.forEach(m => {
+      if(Math.random() < 0.35) setSpeaking(m.key, !speaking.has(m.key));
+    });
+  }, 380);
+});
+
+$('btnBg').addEventListener('click', () => {
+  pickFile('image/*', f => {
+    const url = URL.createObjectURL(f);
+    const bg = $('bgRef');
+    if(bg.dataset.url) URL.revokeObjectURL(bg.dataset.url);
+    bg.dataset.url = url;
+    bg.src = url;
+    bg.style.display = 'block';
+    toast('背景は確認用です(CSSには入りません)');
+  });
+});
+$('btnBgClear').addEventListener('click', () => {
+  const bg = $('bgRef');
+  if(bg.dataset.url) URL.revokeObjectURL(bg.dataset.url);
+  bg.dataset.url = '';
+  bg.removeAttribute('src');
+  bg.style.display = 'none';
+});
+
+/* ================= 出力 ================= */
+function openModal(){
+  const css = buildCSS();
+  $('outCSS').value = css;
+  const kb = new Blob([css]).size / 1024;
+  $('outSize').textContent = `CSSの大きさ：${kb < 1024 ? kb.toFixed(1) + ' KB' : (kb/1024).toFixed(2) + ' MB'}`;
+  const wl = $('warnList');
+  wl.innerHTML = '';
+  const warns = outputWarnings();
+  if(kb > 3072) warns.push('CSSがかなり大きいです。重い時は「読み込む画像の最大サイズ」を下げて、画像を入れ直してください');
+  warns.forEach(w => { const li = document.createElement('li'); li.textContent = w; wl.append(li); });
+  $('stepW').textContent = state.canvasW;
+  $('stepH').textContent = state.canvasH;
+  $('modal').classList.add('show');
+}
+function closeModal(){ $('modal').classList.remove('show'); }
+$('btnOutput').addEventListener('click', openModal);
+$('btnClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if(e.target === $('modal')) closeModal(); });
+
+$('btnCopy').addEventListener('click', async () => {
+  const t = $('outCSS');
+  try{
+    await navigator.clipboard.writeText(t.value);
+    toast('コピーしました！OBSのカスタムCSSに貼ってください');
+  }catch(e){
+    t.focus(); t.select();
+    try{ document.execCommand('copy'); toast('コピーしました！'); }
+    catch(e2){ toast('コピーできませんでした。手動で選択してコピーしてください'); }
+  }
+});
+
+function download(name, text, type){
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('btnSaveCSS').addEventListener('click', () => download('obs-discord-icon.css', $('outCSS').value, 'text/css'));
+
+/* ================= 書き出し・読み込み・リセット ================= */
+$('btnExport').addEventListener('click', () => {
+  download('Disこん_設定.json', JSON.stringify(state, null, 1), 'application/json');
+  toast('設定を書き出しました');
+});
+$('btnImport').addEventListener('click', () => {
+  pickFile('.json,application/json', f => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const obj = JSON.parse(fr.result);
+        state = normalize(Object.assign(defaults(), obj));
+        sel.clear(); primary = null; speaking.clear(); stopDemo();
+        syncGlobals(); updateFx(); renderAll(); save();
+        toast('設定を読み込みました');
+      }catch(e){ toast('読み込めませんでした(ファイルが壊れているかも)'); }
+    };
+    fr.readAsText(f);
+  });
+});
+$('btnReset').addEventListener('click', () => {
+  if(!confirm('メンバーも設定もすべて消えます。リセットしますか？')) return;
+  state = defaults();
+  sel.clear(); primary = null; speaking.clear(); stopDemo();
+  syncGlobals(); updateFx(); renderAll(); save();
+});
+
+/* ================= 起動 ================= */
+syncGlobals();
+updateFx();
+renderAll();
+requestAnimationFrame(fit);
+})();
+</script>
+</body>
+</html>
